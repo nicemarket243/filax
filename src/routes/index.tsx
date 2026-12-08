@@ -2,6 +2,11 @@ import { isInvitationArrival } from "@/lib/app-share";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { forAccount, useActiveAccount } from "@/lib/account-context";
+import { useTrialOperations } from "@/lib/use-trial-operations";
+import { trialOpsForAccount } from "@/lib/trial-operations";
+import { TrialAnalysis } from "@/components/filax/trial-analysis";
+import { TrialHistory } from "@/components/filax/trial-history";
 import { DISCOVERY_ACCOUNTS } from "@/lib/discovery-data";
 import { ArrowDownLeft, ArrowUpRight, BadgeCheck, History, LineChart, Lock, Send, ShieldAlert, ShieldCheck, Target, Wallet } from "lucide-react";
 
@@ -70,7 +75,7 @@ function HomePage() {
   const reload = async () => {
     await db.refresh();
   };
-  const [activeIndex, setActiveIndex] = useState(0);
+
   const [txDetail, setTxDetail] = useState<(typeof transactions)[number] | null>(null);
   const [modal, setModal] = useState<string | null>(null);
   const [visualBusy, setVisualBusy] = useState(false);
@@ -90,21 +95,18 @@ function HomePage() {
   }, []);
   const exitDiscovery = () => { localStorage.removeItem(DISCOVERY_KEY); setDiscovery(null); };
 
+  const scope = userId ?? discovery?.filaxId ?? "invite";
+  const [activeId, selectAccount] = useActiveAccount(scope);
+  const activeIndex = Math.max(0, accounts.findIndex((account) => account.id === activeId));
+  const setActiveIndex = (index: number) => { const account = accounts[index]; if (account && account.id !== (accounts[activeIndex]?.id ?? activeId)) { selectAccount(account.id); setModal(null); setTxDetail(null); setGoal(null); } };
   const active = accounts[activeIndex] ?? accounts[0];
+  const trialOps = useTrialOperations(scope);
+  const accountTrialOps = trialOpsForAccount(trialOps, active?.id ?? "");
   const unread = notifications.filter((n) => !n.read).length;
-  const accountTx = transactions.filter((t) => t.accountId === active?.id);
-  const accountGoals = goals.filter((g) => g.accountId === active?.id);
+  const accountTx = forAccount(transactions, active?.id);
+  const accountGoals = forAccount(goals, active?.id);
 
   const openAction = (key: string) => {
-    // Mode découverte : aucune session, donc aucune opération possible (le serveur refuse aussi sans compte vérifié).
-    if (!userId && ["deposit", "withdraw", "transfer"].includes(key)) {
-      toast.error("Opération indisponible en mode découverte", {
-        description: "Créez et vérifiez votre compte (numéro, e-mail, identité et code PIN) pour faire des dépôts, retraits ou transferts.",
-        duration: 8000,
-        action: { label: "Compléter mon profil", onClick: exitDiscovery },
-      });
-      return;
-    }
     if (key === "withdraw" && active && isLocked(active)) {
       lockedWithdrawToast();
       return;
@@ -207,6 +209,7 @@ function HomePage() {
 
       <div className="mt-6 space-y-3">
         <Coffre
+          key={`goals-${active.id}`}
           title="Objectifs d'épargne"
           subtitle={active.name}
           icon={<Target className="h-4 w-4" />}
@@ -258,10 +261,11 @@ function HomePage() {
 
         <div id="filax-historique">
           <Coffre
+            key={`history-${active.id}`}
             title="Historique"
             subtitle={active.name}
             icon={<History className="h-4 w-4" />}
-            badge={`${accountTx.length}`}
+            badge={`${accountTx.length + accountTrialOps.length}`}
           >
             <div className="space-y-2">
               {accountTx.map((t) => {
@@ -284,7 +288,8 @@ function HomePage() {
                   </button>
                 );
               })}
-              {accountTx.length === 0 && (
+              <TrialHistory operations={accountTrialOps} />
+              {accountTx.length === 0 && accountTrialOps.length === 0 && (
                 <p className="rounded-2xl bg-muted/40 px-3 py-4 text-center text-[0.7rem] text-muted-foreground">
                   Aucune opération sur ce compte.
                 </p>
@@ -294,12 +299,14 @@ function HomePage() {
         </div>
 
         <Coffre
+          key={`analysis-${active.id}`}
           title="Analyse financière"
           subtitle={active.name}
           icon={<LineChart className="h-4 w-4" />}
           badge={`${accountTx.length} op.`}
         >
           <AccountChart account={active} transactions={accountTx} />
+          <TrialAnalysis operations={accountTrialOps} accountId={active.id} currency={active.currency} />
         </Coffre>
       </div>
 
@@ -359,7 +366,7 @@ function HomePage() {
         open={modal === "fund"}
         onOpenChange={(o) => !o && setModal(null)}
         goal={goal}
-        accounts={accounts}
+        accounts={accounts.filter((account) => account.id === active.id)}
         onConfirm={live ? async (gid, amt, acc, pin, operationKey) => { await fundGoalDb(gid, amt, acc, pin, operationKey); await Promise.all([dbGoals.refresh(), reload()]); } : filax.fundGoal}
       />
       <AllAccountsModal

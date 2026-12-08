@@ -3,8 +3,8 @@
 export type CardBrand = "Visa" | "Mastercard" | "Carte";
 export interface SavedCard { id: string; brand: CardBrand; last4: string; holder: string; expiry: string }
 export interface TrialOperation {
-  id: string; kind: "withdraw"; createdAt: string; amount: number; fee: number; currency: string;
-  accountName: string; channel: string; destination: string; summary: string;
+  id: string; kind: "withdraw" | "deposit" | "transfer"; createdAt: string; amount: number; fee: number; currency: string;
+  accountId: string; accountName: string; channel: string; channelLabel?: string; destination: string; summary: string; status?: "confirmed" | "failed" | "pending" | "cancelled";
 }
 
 export function onlyDigits(v: string) { return v.replace(/\D/g, ""); }
@@ -39,7 +39,9 @@ export function toSavedCard(num: string, holder: string, expiry: string, id: str
 }
 export function cardLabel(c: Pick<SavedCard, "brand" | "last4">) { return `${c.brand} •••• ${c.last4}`; }
 
-export function trialSummary(op: Pick<TrialOperation, "channel" | "destination">) {
+export function trialSummary(op: Pick<TrialOperation, "channel" | "destination"> & { kind?: TrialOperation["kind"] }) {
+  if (op.kind === "deposit") return `Dépôt depuis ${op.destination}`;
+  if (op.kind === "transfer") return `Envoyé à un client FILAX : ${op.destination}`;
   return op.channel === "carte"
     ? `Vous avez envoyé de l'argent vers la carte ${op.destination}`
     : `Vous avez envoyé de l'argent au numéro ${op.destination}`;
@@ -62,8 +64,22 @@ export function removeCard(scope: string, id: string) {
   return list;
 }
 export function loadTrialOps(scope: string) { return read<TrialOperation>(key(scope, "ops")); }
+export function trialOpsForAccount(ops: TrialOperation[], accountId: string) {
+  // Old receipts have no stable account ID; never guess their owner from the name.
+  return ops.filter((op) => op.accountId === accountId);
+}
 export function recordTrialOp(scope: string, op: Omit<TrialOperation, "id" | "createdAt" | "summary">) {
   const full: TrialOperation = { ...op, id: crypto.randomUUID(), createdAt: new Date().toISOString(), summary: trialSummary(op) };
-  localStorage.setItem(key(scope, "ops"), JSON.stringify([full, ...loadTrialOps(scope)].slice(0, 100)));
+  localStorage.setItem(key(scope, "ops"), JSON.stringify([full, ...loadTrialOps(scope)]));
+  window.dispatchEvent(new Event("filax-trial-updated"));
   return full;
+}
+
+export function trialAccountStats(ops: TrialOperation[], accountId: string, since = 0, now = Date.now()) {
+  const list = trialOpsForAccount(ops, accountId).filter((op) => Date.parse(op.createdAt) >= since && Date.parse(op.createdAt) <= now);
+  const confirmed = list.filter((op) => !op.status || op.status === "confirmed");
+  const incoming = confirmed.filter((op) => op.kind === "deposit").reduce((sum, op) => sum + op.amount, 0);
+  const outgoing = confirmed.filter((op) => op.kind !== "deposit").reduce((sum, op) => sum + op.amount, 0);
+  const fees = confirmed.reduce((sum, op) => sum + op.fee, 0);
+  return { list, incoming, outgoing, fees, failed: list.filter((op) => op.status === "failed").length };
 }

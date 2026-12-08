@@ -1,3 +1,8 @@
+# Parcours par compte — 8 décembre
+- [x] Historique et Analyse limités au compte ouvert ; reçus d’essai rattachés par identifiant, totaux d’essai séparés des vrais soldes
+- [x] Dépôt et Retrait : choix Mobile Money/carte, réseaux du pays, numéro, montant et confirmation distincts
+- [x] Aucun appel financier des parcours d’essai ; tests automatisés et navigateur isolé : persistance, isolation USD/CDF, PIN d’essai, retrait Mobile Money/carte, réutilisation de carte et anti-doublon ; aucun compte en base touché
+
 # FILAX roadmap
 
 ## 8 déc. — Enregistrement du profil invité

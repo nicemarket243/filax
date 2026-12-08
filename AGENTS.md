@@ -27,3 +27,7 @@
 - Bank account numbers live in accounts.bank_account_number (12 digits, read-only for users, set by bank/admin) and show only on main cards via src/lib/bank-account-number.ts; never generate them client-side.
 - Admin balance edits go through admin_adjust_balance, which records an "adjustment" transaction plus a balanced ledger journal and audit row; never update balances directly.
 - Trial-phase withdrawals (Mobile Money numbers, bank/prepaid cards) are recorded only on-device via src/lib/trial-operations.ts with an "Essai" mention; they never call financial RPCs or change balances, and saved cards keep only brand, last 4 digits, holder and expiry (no full number, no CVV).
+
+- Scope active-account selection by user/visitor identity and share it between Home and Analyse; filter histories/goals by exact account IDs so sibling accounts never leak operations.
+- Cash and FILAX transfer trial journeys must record device-only receipts with stable account IDs, never invoke financial callbacks or PIN creation, and keep simulated receipts out of real balance charts so prototypes cannot change financial data.
+- Offer Mobile Money only from the country display catalog, never infer provider integration from its presence; unsupported/unlisted networks remain unavailable.

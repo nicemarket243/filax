@@ -7,10 +7,10 @@ export function AccountChart({ account, transactions }: { account: Account; tran
   const [point, setPoint] = useState<number | null>(null);
 
   const series = useMemo(() => {
-    const txs = transactions.filter((t) => t.accountId === account.id).sort((a, b) => a.at - b.at);
+    const txs = transactions.filter((t) => t.accountId === account.id && (!t.status || t.status === "confirmed")).sort((a, b) => a.at - b.at);
     const deltas = txs.map((t) => (t.type === "depot" || t.type === "reception" ? t.amount : -t.amount));
     let running = account.balance;
-    for (let i = deltas.length - 1; i >= 0; i--) running -= deltas[i]!;
+    for (let i = deltas.length - 1; i >= 0; i--) running -= deltas[i] ?? 0;
     const pts: { value: number; at: number | null; tx: Transaction | null }[] = [
       { value: running, at: txs[0]?.at ?? null, tx: null },
     ];
@@ -22,7 +22,7 @@ export function AccountChart({ account, transactions }: { account: Account; tran
   }, [account, transactions]);
 
   const stats = useMemo(() => {
-    const txs = transactions.filter((t) => t.accountId === account.id);
+    const txs = transactions.filter((t) => t.accountId === account.id && (!t.status || t.status === "confirmed"));
     const inflow = txs.filter((t) => t.type === "depot" || t.type === "reception").reduce((s, t) => s + t.amount, 0);
     const outflow = txs.filter((t) => t.type !== "depot" && t.type !== "reception").reduce((s, t) => s + t.amount, 0);
     const start = series[0]?.value ?? 0;

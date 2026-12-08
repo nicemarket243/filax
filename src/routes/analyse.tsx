@@ -8,6 +8,13 @@ import { Coffre } from "@/components/filax/coffre";
 import { Button } from "@/components/ui/button";
 import { GoalEvolution, type GeneralGoal } from "@/components/filax/goal-evolution";
 import { Modal, PageTitle, ProgressBar, accentVar } from "@/components/filax/ui-kit";
+import { DISCOVERY_ACCOUNTS } from "@/lib/discovery-data";
+import { forAccount, useActiveAccount } from "@/lib/account-context";
+import { useTrialIdentity } from "@/lib/use-trial-identity";
+import { useTrialOperations } from "@/lib/use-trial-operations";
+import { trialOpsForAccount } from "@/lib/trial-operations";
+import { TrialAnalysis } from "@/components/filax/trial-analysis";
+import { TrialHistory } from "@/components/filax/trial-history";
 import { useI18n } from "@/lib/i18n";
 import { CDF_PER_USD, DAY, balanceSeries, isIn, periodStats, toUsd } from "@/lib/analyse-stats";
 import { toast } from "sonner";
@@ -18,7 +25,6 @@ import {
   formatDate,
   formatMoney,
   pct,
-  useFilax,
   type Transaction,
 } from "@/lib/filax-store";
 
@@ -45,15 +51,20 @@ const PERIODS: { key: string; label: string; ms: number | null }[] = [
 
 function AnalysePage() {
   const { t } = useI18n();
-  const { data } = useFilax();
   const userId = useDbUser();
   const db = useDbAccounts(userId);
   const dbTx = useDbTransactions(userId, db.accounts);
   const live = !!userId;
-  const accounts = live ? db.accounts ?? [] : data.accounts;
+  const identity = useTrialIdentity();
+  const [activeId, selectAccount] = useActiveAccount(identity.scope);
+  const availableAccounts = live ? db.accounts ?? [] : DISCOVERY_ACCOUNTS;
+  const active = availableAccounts.find((account) => account.id === activeId) ?? availableAccounts[0];
+  const accounts = active ? [active] : [];
+  const trialOps = useTrialOperations(identity.scope);
+  const accountTrialOps = trialOpsForAccount(trialOps, active?.id ?? "");
   const dbGoals = useDbGoals(userId);
-  const goals = live ? dbGoals.goals ?? [] : data.goals;
-  const transactions = live ? dbTx.transactions ?? [] : data.transactions;
+  const goals = forAccount(live ? dbGoals.goals ?? [] : [], active?.id);
+  const transactions = forAccount(live ? dbTx.transactions ?? [] : [], active?.id);
   const [disputeTx, setDisputeTx] = useState<Transaction | null>(null);
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
@@ -126,11 +137,12 @@ function AnalysePage() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-28 pt-6">
       <AppHeader />
 
-      <PageTitle title="Analyse" subtitle="Vision globale de tout votre portefeuille." />
+      <PageTitle title="Analyse" subtitle={active?.name ?? "Votre compte"} />
+      <FieldAccount accounts={availableAccounts} value={active?.id ?? ""} onChange={(id) => { selectAccount(id); setPoint(null); setGoalId(null); setDisputeTx(null); }} />
 
 
       <div data-testid="portfolio-card" className="premium-blue-surface mt-5 rounded-3xl p-5 text-photo-foreground soft-shadow">
-        <p className="text-[0.7rem] text-photo-foreground/80">{t("Portefeuille total")} · {accounts.length} {t("comptes")}</p>
+        <p className="text-[0.7rem] text-photo-foreground/80">{active?.name ?? "Compte"}</p>
         <p className="mt-1 text-[1.9rem] font-extrabold leading-none tracking-tight">{formatMoney(totalUsd, "USD")}</p>
         <p className="mt-2 text-[0.65rem] text-photo-foreground/80">
           {t("Converti en USD")} (1 $ = {CDF_PER_USD.toLocaleString("fr-FR")} FC) · {stats.list.length} {t("opération(s)")}
@@ -158,14 +170,14 @@ function AnalysePage() {
 
       <div className="mt-4 rounded-3xl border border-border bg-surface p-4 soft-shadow">
         <div className="flex items-start justify-between">
-          <p className="text-[0.7rem] font-semibold text-muted-foreground">Évolution de tous les comptes</p>
+          <p className="text-[0.7rem] font-semibold text-muted-foreground">Évolution du compte</p>
           <p className="text-[0.7rem] font-bold text-foreground">{formatMoney(selected ? selected.value : totalUsd, "USD")}</p>
         </div>
         <svg
           viewBox={`0 0 ${w} ${h}`}
           className="mt-2 w-full touch-none select-none overflow-visible"
           role="img"
-          aria-label="Évolution globale"
+          aria-label="Évolution du compte"
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }}
           onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e); }}
           onPointerUp={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); setPoint(null); }}
@@ -207,6 +219,8 @@ function AnalysePage() {
         </div>
       </div>
 
+      {active && <TrialAnalysis operations={accountTrialOps} accountId={active.id} currency={active.currency} since={period.ms ? Date.now() - period.ms : 0} />}
+
       <Link to="/depenses" className="press mt-2 flex items-center justify-between rounded-xl border border-border bg-surface/70 px-3 py-1.5 text-[0.7rem] font-semibold">
         <span>{t("Factures et reçus")}</span>
         <span className="text-brand-blue">{t("Importer")} →</span>
@@ -224,7 +238,7 @@ function AnalysePage() {
       </div>
 
       <div className="mt-4">
-        <Coffre title="Répartition par moyen" subtitle="Montants par moyen de paiement" icon={<TrendingUp className="h-4 w-4" />} badge={`${methods.length}`}>
+        <Coffre key={`methods-${active?.id}`} title="Répartition par moyen" subtitle="Montants par moyen de paiement" icon={<TrendingUp className="h-4 w-4" />} badge={`${methods.length}`}>
         <div className="space-y-2.5">
           {methods.map(([m, amount]) => (
             <div key={m}>
@@ -243,7 +257,7 @@ function AnalysePage() {
       </div>
 
       <div className="mt-4 space-y-3">
-        <Coffre title="Objectifs Généraux" subtitle="Tous les comptes, toutes devises" icon={<Target className="h-4 w-4" />} badge={`${generalGoals.length}`}>
+        <Coffre key={`goals-${active?.id}`} title="Objectifs d’épargne" subtitle={active?.name ?? "Compte"} icon={<Target className="h-4 w-4" />} badge={`${generalGoals.length}`}>
           <div className="space-y-4">
             {accounts.map((account) => {
               const list = generalGoals.filter((g) => g.accountId === account.id);
@@ -262,7 +276,7 @@ function AnalysePage() {
           </div>
         </Coffre>
 
-        <Coffre title="Historique" subtitle="Tous les comptes, toutes devises" icon={<History className="h-4 w-4" />} badge={`${allTx.length}`}>
+        <Coffre key={`history-${active?.id}`} title="Historique" subtitle={active?.name ?? "Compte"} icon={<History className="h-4 w-4" />} badge={`${allTx.length + accountTrialOps.filter((op) => !period.ms || Date.parse(op.createdAt) >= Date.now() - period.ms).length}`}>
           <div className="space-y-2">
             {dbTx.error && <div role="alert" className="text-xs text-brand-red"><p>Impossible de charger l’historique.</p><Button variant="ghost" onClick={() => void dbTx.refresh()}>Réessayer</Button></div>}
             {live && !dbTx.transactions && !dbTx.error && <p className="text-xs text-muted-foreground">Chargement…</p>}
@@ -284,7 +298,8 @@ function AnalysePage() {
                 </span>
               </div>
             ))}
-            {allTx.length === 0 && (
+            <TrialHistory operations={accountTrialOps.filter((op) => !period.ms || Date.parse(op.createdAt) >= Date.now() - period.ms)} />
+            {allTx.length === 0 && accountTrialOps.length === 0 && (
               <p className="rounded-2xl bg-muted/40 px-3 py-4 text-center text-[0.7rem] text-muted-foreground">Aucune opération.</p>
             )}
           </div>
@@ -332,4 +347,8 @@ function StatCard({
       </p>
     </div>
   );
+}
+
+function FieldAccount({ accounts, value, onChange }: { accounts: { id: string; name: string }[]; value: string; onChange: (id: string) => void }) {
+  return <label className="mt-3 text-xs text-muted-foreground">Compte analysé<select className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" value={value} onChange={(event) => onChange(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>;
 }
