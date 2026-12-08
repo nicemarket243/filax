@@ -132,7 +132,7 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
         <FilaxLogo height={20} className="text-white opacity-90" />
       </div>
 
-      <div className="relative inline-block max-w-full">
+      <div className="relative">
         <p className="text-[2rem] font-extrabold leading-none tracking-tight">
           {formatMoney(accountDisplayBalance(account), account.currency)}
         </p>
@@ -141,13 +141,11 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
         </p>
         {isMainAccount(account) && (
           <p
-            className="mt-2 flex w-[calc(100%+0.9rem)] justify-between whitespace-nowrap text-[1.2rem] font-extrabold leading-none tracking-tight text-white/70 tabular-nums"
+            className="mt-2 whitespace-nowrap text-[1.2rem] font-extrabold leading-none tracking-[0.08em] [word-spacing:0.15em] text-white/70 tabular-nums"
             aria-label={showNumber && account.bankAccountNumber ? `Numéro de compte ${account.bankAccountNumber}` : account.bankAccountNumber ? "Numéro de compte masqué" : "Numéro de compte en attente de la banque"}
             title={account.bankAccountNumber ? "Double-cliquez pour afficher ou masquer" : "Numéro attribué par la banque après vérification"}
           >
-            {(showNumber && account.bankAccountNumber ? formatBankAccountNumber(account.bankAccountNumber) : "•••• •••• ••••").split(" ").map((group, i) => (
-              <span key={i}>{group}</span>
-            ))}
+            {(showNumber && account.bankAccountNumber ? formatBankAccountNumber(account.bankAccountNumber) : "•••• •••• ••••")}
           </p>
         )}
       </div>
