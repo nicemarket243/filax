@@ -32,6 +32,13 @@ export function validExpiry(v: string, now = new Date()): boolean {
   if (month < 1 || month > 12) return false;
   return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
 }
+/** CVV is checked in memory only; it is never saved, recorded or sent anywhere. */
+export function cvvValid(v: string): boolean { return /^\d{3,4}$/.test(v); }
+export function formatCardNumber(v: string): string { return onlyDigits(v).slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 "); }
+export function formatExpiryInput(v: string): string {
+  const d = onlyDigits(v).slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+}
 /** Keeps only brand + last 4 digits: the full number is discarded. */
 export function toSavedCard(num: string, holder: string, expiry: string, id: string = crypto.randomUUID()): SavedCard {
   const d = onlyDigits(num);

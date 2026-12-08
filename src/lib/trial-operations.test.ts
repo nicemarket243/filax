@@ -19,3 +19,19 @@ describe("trial operations", () => {
     expect(trialSummary({ channel: "carte", destination: "Visa •••• 4821" })).toContain("vers la carte Visa");
   });
 });
+
+describe("saisie de carte", () => {
+  it("formate le numéro par groupes de quatre et l'expiration en MM/AA", async () => {
+    const { formatCardNumber, formatExpiryInput } = await import("./trial-operations");
+    expect(formatCardNumber("4111111111111111")).toBe("4111 1111 1111 1111");
+    expect(formatExpiryInput("1229")).toBe("12/29");
+    expect(formatExpiryInput("1")).toBe("1");
+  });
+  it("accepte un CVV de 3 ou 4 chiffres seulement", async () => {
+    const { cvvValid } = await import("./trial-operations");
+    expect(cvvValid("123")).toBe(true);
+    expect(cvvValid("1234")).toBe(true);
+    expect(cvvValid("12")).toBe(false);
+    expect(cvvValid("12a")).toBe(false);
+  });
+});

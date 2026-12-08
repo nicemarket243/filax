@@ -69,6 +69,24 @@
   --splash-deep: oklch(0.055 0.002 260);
   --gradient-magnetide: linear-gradient(140deg, color-mix(in oklab, var(--brand-blue) 62%, var(--premium-base)) 0%, color-mix(in oklab, var(--brand-blue) 48%, var(--premium-base)) 42%, color-mix(in oklab, var(--brand-blue) 26%, var(--premium-deep)) 78%, var(--premium-base) 100%);
 
+  /* Badges des réseaux Mobile Money : couleurs de marque approchées, affichage uniquement. */
+  --op-ink-light: oklch(1 0 0);
+  --op-ink-dark: oklch(0.18 0.01 260);
+  --op-mpesa: linear-gradient(160deg, oklch(0.72 0.19 145), oklch(0.5 0.16 150) 70%, oklch(0.55 0.2 27));
+  --op-airtel: linear-gradient(160deg, oklch(0.66 0.24 27), oklch(0.48 0.2 25));
+  --op-orange: linear-gradient(160deg, oklch(0.74 0.19 52), oklch(0.62 0.2 45));
+  --op-afrimoney: linear-gradient(160deg, oklch(0.55 0.2 330), oklch(0.38 0.16 315));
+  --op-mtn: linear-gradient(160deg, oklch(0.9 0.18 95), oklch(0.8 0.17 85));
+  --op-moov: linear-gradient(160deg, oklch(0.55 0.17 255), oklch(0.68 0.18 55));
+  --op-wave: linear-gradient(160deg, oklch(0.8 0.13 220), oklch(0.62 0.15 235));
+  --op-telecel: linear-gradient(160deg, oklch(0.6 0.23 25), oklch(0.42 0.18 20));
+  --op-mixx: linear-gradient(160deg, oklch(0.88 0.17 100), oklch(0.6 0.15 250));
+  --op-telebirr: linear-gradient(160deg, oklch(0.6 0.16 245), oklch(0.66 0.17 145));
+  --op-emola: linear-gradient(160deg, oklch(0.72 0.18 55), oklch(0.55 0.2 35));
+  --op-mkesh: linear-gradient(160deg, oklch(0.6 0.15 240), oklch(0.42 0.13 250));
+  --op-shine: linear-gradient(180deg, color-mix(in oklab, oklch(1 0 0) 45%, transparent), transparent 55%);
+  --op-shadow: 0 4px 10px -3px color-mix(in oklab, oklch(0 0 0) 55%, transparent), inset 0 -2px 0 color-mix(in oklab, oklch(0 0 0) 22%, transparent);
+
   --background: oklch(0.985 0.002 250);
   --foreground: oklch(0.19 0.012 260);
   --surface: oklch(1 0 0);
