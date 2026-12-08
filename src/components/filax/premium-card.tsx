@@ -39,6 +39,8 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
   const visualTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
   const locked = mounted && isLocked(account);
+  // Numéro bancaire masqué par défaut ; un double-clic l’affiche ou le masque.
+  const [showNumber, setShowNumber] = useState(false);
   const themeImg = themeImageFor(account);
 
   const endPress = useCallback(() => {
@@ -78,7 +80,11 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
       role="button"
       tabIndex={0}
       aria-label={`${account.name} — carte du compte`}
-      onDoubleClick={() => { if (canSwipe) onNext(); }}
+      onDoubleClick={() => {
+        if (!isMainAccount(account)) return;
+        if (!account.bankAccountNumber) toast.info("Le numéro de compte sera attribué par la banque après vérification.");
+        setShowNumber((v) => !v);
+      }}
       onPointerDown={startPress}
       onPointerMove={movePress}
       onPointerUp={finishPress}
@@ -89,7 +95,8 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
         onShowAll();
       }}
       onKeyDown={(e) => {
-        if (e.key === "Enter" && canSwipe) onNext();
+        if (e.key === "Enter" && isMainAccount(account)) setShowNumber((v) => !v);
+        else if (e.key === "ArrowRight" && canSwipe) onNext();
       }}
       className="press card-sheen relative flex w-full select-none flex-col justify-between overflow-hidden rounded-[1.6rem] p-5 text-white"
       style={{
@@ -134,11 +141,11 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
         </p>
         {isMainAccount(account) && (
           <p
-            className="mt-2 whitespace-nowrap text-[1.45rem] font-semibold leading-none tracking-[0.12em] text-white/70 tabular-nums"
-            aria-label={account.bankAccountNumber ? `Numéro de compte ${account.bankAccountNumber}` : "Numéro de compte en attente de la banque"}
-            title={account.bankAccountNumber ? undefined : "Numéro attribué par la banque après vérification"}
+            className="mt-2 whitespace-nowrap text-[1.2rem] font-extrabold leading-none tracking-tight text-white/70 tabular-nums"
+            aria-label={showNumber && account.bankAccountNumber ? `Numéro de compte ${account.bankAccountNumber}` : account.bankAccountNumber ? "Numéro de compte masqué" : "Numéro de compte en attente de la banque"}
+            title={account.bankAccountNumber ? "Double-cliquez pour afficher ou masquer" : "Numéro attribué par la banque après vérification"}
           >
-            {formatBankAccountNumber(account.bankAccountNumber)}
+            {showNumber && account.bankAccountNumber ? formatBankAccountNumber(account.bankAccountNumber) : "•••• •••• ••••"}
           </p>
         )}
       </div>
