@@ -25,3 +25,4 @@
 - Use the shared premium gradient tokens for the portfolio summary and main account card; render the analysis chart blue at rest and reveal transaction color and exact details only during captured pointer interaction.
 - Fees come from the admin-managed fee_rules table via src/lib/fees.ts (most specific rule wins); never hardcode rates, so pricing changes need no deploy.
 - Bank account numbers live in accounts.bank_account_number (12 digits, read-only for users, set by bank/admin) and show only on main cards via src/lib/bank-account-number.ts; never generate them client-side.
+- Admin balance edits go through admin_adjust_balance, which records an "adjustment" transaction plus a balanced ledger journal and audit row; never update balances directly.

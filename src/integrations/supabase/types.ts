@@ -1020,6 +1020,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_adjust_balance: {
+        Args: { _account: string; _new_balance: number; _reason: string }
+        Returns: string
+      }
       admin_client_detail: { Args: { _user: string }; Returns: Json }
       admin_confirm_deposit: { Args: { _tx: string }; Returns: undefined }
       admin_create_group: {
@@ -1062,6 +1066,25 @@ export type Database = {
           kind: string
           name: string
           owner: string
+          status: string
+          user_id: string
+        }[]
+      }
+      admin_list_accounts_detail: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          available_balance: number
+          balance: number
+          bank_account_number: string
+          country: string
+          created_at: string
+          currency: string
+          filax_id: string
+          id: string
+          kind: string
+          name: string
+          owner: string
+          reserved_balance: number
           status: string
           user_id: string
         }[]
@@ -1203,6 +1226,14 @@ export type Database = {
       }
       admin_set_account_status: {
         Args: { _account: string; _status: string }
+        Returns: undefined
+      }
+      admin_set_bank_account_number: {
+        Args: { _account: string; _number: string }
+        Returns: undefined
+      }
+      admin_set_country: {
+        Args: { _country: string; _user: string }
         Returns: undefined
       }
       admin_update_group: {

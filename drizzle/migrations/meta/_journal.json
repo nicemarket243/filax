@@ -204,6 +204,13 @@
       "when": 1796733996459,
       "tag": "0028_add_bank_account_number",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796734757733,
+      "tag": "0029_admin_account_editing",
+      "breakpoints": true
     }
   ]
 }

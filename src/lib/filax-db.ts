@@ -383,8 +383,8 @@ function mapTransactions(rows: TransactionRow[], accounts: Account[] | null): Tr
   return rows.map((t) => ({
     id: t.id,
     accountId: t.account_id,
-    type: TX_TYPE[t.type] ?? "depot",
-    amount: Number(t.amount),
+    type: t.type === "adjustment" ? (Number(t.amount) < 0 ? "retrait" : "depot") : TX_TYPE[t.type] ?? "depot",
+    amount: Math.abs(Number(t.amount)),
     currency: currencies.get(t.account_id) ?? "USD",
     method: (KNOWN_METHODS.includes(t.method ?? "") ? t.method : t.method === "groupe" ? "filax" : "banque") as Transaction["method"],
     label: (t.label ?? "") + (t.status === "pending" ? " · En attente" : t.status === "failed" ? " · Échouée" : t.status === "refunded" ? " · Remboursée" : ""),
