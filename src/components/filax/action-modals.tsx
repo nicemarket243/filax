@@ -27,6 +27,7 @@ import { TransactionDemoLauncher } from "./payment-simulators";
 import { TransactionReview } from "./transaction-review";
 import { canReviewOutflow, canValidateDeposit, transactionFee } from "@/lib/transaction-review";
 import { QrScanModal, ReceiveQrModal } from "@/components/filax/qr-scanner";
+import { cardLabel, loadCards, loadTrialOps, luhnValid, recordTrialOp, saveCard, toSavedCard, validExpiry, type SavedCard, type TrialOperation } from "@/lib/trial-operations";
 
 
 function AccountSelect({
@@ -182,17 +183,30 @@ export function WithdrawModal({
   const [phone, setPhone] = useState("");
   const [reviewPin, setReviewPin] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [method, setMethod] = useState<TxMethod>("orange");
+  const [receipt, setReceipt] = useState<TrialOperation | null>(null);
+  const scope = data.profile.filaxId || "invite";
+  const [cards, setCards] = useState<SavedCard[]>([]);
+  const [history, setHistory] = useState<TrialOperation[]>([]);
+  const [cardId, setCardId] = useState<string>("new");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardHolder, setCardHolder] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [rememberCard, setRememberCard] = useState(true);
   useEffect(() => {
-    setPhone(data.profile.phone ?? ""); setReviewPin(""); setReviewOpen(false); setPinOpen(false); setUnavailable(false);
-  }, [open, data.profile.phone]);
+    setPhone(data.profile.phone ?? ""); setReviewPin(""); setReviewOpen(false); setPinOpen(false); setReceipt(null);
+    const saved = loadCards(scope); setCards(saved); setCardId(saved[0]?.id ?? "new"); setHistory(loadTrialOps(scope));
+    setCardNumber(""); setCardHolder(""); setCardExpiry("");
+  }, [open, data.profile.phone, scope]);
+  const newCardOk = luhnValid(cardNumber) && cardHolder.trim().length >= 2 && validExpiry(cardExpiry);
+  const selectedCard = cards.find((c) => c.id === cardId);
+  const destination = method === "carte" ? (selectedCard ? cardLabel(selectedCard) : newCardOk ? cardLabel(toSavedCard(cardNumber, cardHolder, cardExpiry, "tmp")) : "") : phone;
   const review = async (pin: string) => {
-    if (!account || !canReviewOutflow(value, spendableBalance(account), pin, phone)) return;
+    if (!account || !canReviewOutflow(value, spendableBalance(account), pin, destination)) return;
     setReviewPin(pin); setPinOpen(false); setReviewOpen(true);
   };
   const needsAccountPin = !!accounts.find((a) => a.id === accountId)?.hasDedicatedPin;
   const accountPinReady = !needsAccountPin || /^\d{4}$/.test(accountPin);
-  const [method, setMethod] = useState<TxMethod>("orange");
   const [amount, setAmount, value] = useAmount(open);
 
   useEffect(() => {
@@ -212,8 +226,39 @@ export function WithdrawModal({
         <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} hideLocked />
         {needsAccountPin && <Field label="Code du sous-compte (4 chiffres)"><TextInput type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={accountPin} onChange={(e) => setAccountPin(e.target.value.replace(/\D/g, ""))} /></Field>}
         <MethodPicker value={method} onChange={setMethod} />
-        <Field label="Numéro de destination"><TextInput type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243…" /></Field>
-        {data.profile.phone && <PrimaryButton onClick={() => setPhone(data.profile.phone)}>Utiliser mon numéro</PrimaryButton>}
+        {method === "carte" ? (
+          <div className="space-y-3">
+            {cards.length > 0 && (
+              <Field label="Carte de destination">
+                <div className="grid gap-2">
+                  {cards.map((c) => (
+                    <button key={c.id} type="button" onClick={() => setCardId(c.id)} className={`magnetide-tap rounded-xl border px-3 py-2 text-left text-sm font-bold ${cardId === c.id ? "border-brand-blue bg-brand-blue/15 text-foreground" : "border-border text-muted-foreground"}`}>
+                      {cardLabel(c)} <span className="font-medium opacity-70">· {c.holder} · {c.expiry}</span>
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => setCardId("new")} className={`magnetide-tap rounded-xl border px-3 py-2 text-left text-sm font-bold ${cardId === "new" ? "border-brand-blue bg-brand-blue/15 text-foreground" : "border-border text-muted-foreground"}`}>+ Ajouter une autre carte</button>
+                </div>
+              </Field>
+            )}
+            {cardId === "new" && (
+              <>
+                <Field label="Numéro de la carte (bancaire ou prépayée)"><TextInput inputMode="numeric" autoComplete="off" value={cardNumber} onChange={(e) => setCardNumber(e.target.value.replace(/[^\d ]/g, "").slice(0, 23))} placeholder="4111 1111 1111 1111" /></Field>
+                <div className="grid grid-cols-2 gap-2">
+                  <Field label="Titulaire"><TextInput value={cardHolder} onChange={(e) => setCardHolder(e.target.value)} placeholder="Nom sur la carte" /></Field>
+                  <Field label="Expiration (MM/AA)"><TextInput inputMode="numeric" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value.replace(/[^\d/]/g, "").slice(0, 5))} placeholder="12/29" /></Field>
+                </div>
+                {cardNumber.replace(/\D/g, "").length >= 13 && !luhnValid(cardNumber) && <p role="alert" className="text-[0.72rem] font-bold text-brand-red">Numéro de carte invalide.</p>}
+                <label className="flex items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={rememberCard} onChange={(e) => setRememberCard(e.target.checked)} /> Enregistrer cette carte</label>
+                <p className="text-[0.68rem] text-muted-foreground">FILAX ne garde que le type de carte et les 4 derniers chiffres. Aucun code de sécurité n'est demandé.</p>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            <Field label="Numéro de destination"><TextInput type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243…" /></Field>
+            {data.profile.phone && <PrimaryButton onClick={() => setPhone(data.profile.phone)}>Utiliser mon numéro</PrimaryButton>}
+          </>
+        )}
 
         <Field label="Montant">
           <TextInput inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -222,20 +267,41 @@ export function WithdrawModal({
         {tooMuch && <p role="alert" className="rounded-xl border border-brand-red/40 bg-brand-red/10 px-3 py-2 text-[0.72rem] font-bold text-brand-red">Votre montant de retrait est supérieur au solde disponible sur ce compte.</p>}
         <PrimaryButton
           color="brand-red"
-          disabled={!accountPinReady || !canValidateDeposit(value, phone, wMin) || tooMuch || belowMin || !accountId}
+          disabled={!accountPinReady || !canValidateDeposit(value, destination, wMin) || tooMuch || belowMin || !accountId}
           onClick={() => setPinOpen(true)}
         >
           Confirmer le retrait
         </PrimaryButton>
         <TransactionDemoLauncher kind="withdraw" />
+        {history.length > 0 && (
+          <div className="space-y-2 border-t border-border pt-3">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">Retraits d'essai</p>
+            {history.slice(0, 5).map((h) => (
+              <div key={h.id} className="rounded-xl bg-white/5 px-3 py-2 text-[0.72rem] text-foreground">
+                <p className="font-bold">{h.summary}</p>
+                <p className="text-muted-foreground">{new Date(h.createdAt).toLocaleString("fr-FR")} · {formatMoney(h.amount, h.currency as Account["currency"])} · frais {formatMoney(h.fee, h.currency as Account["currency"])} · Essai</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <PinConfirmModal open={open && pinOpen} onOpenChange={setPinOpen} onSubmit={review} />
-      <TransactionReview open={open && reviewOpen} onOpenChange={(o) => { setReviewOpen(o); if (!o) setReviewPin(""); }} amount={value} currency={account?.currency ?? "USD"} account={account?.name ?? ""} recipient={phone} method={METHOD_LABEL[method]} onConfirm={() => {
-        if (!account || !canReviewOutflow(value, spendableBalance(account), reviewPin, phone)) return;
-        setReviewOpen(false); setReviewPin(""); setUnavailable(true);
+      <TransactionReview open={open && reviewOpen} onOpenChange={(o) => { setReviewOpen(o); if (!o) setReviewPin(""); }} amount={value} currency={account?.currency ?? "USD"} account={account?.name ?? ""} recipient={destination} method={METHOD_LABEL[method]} onConfirm={() => {
+        if (!account || !canReviewOutflow(value, spendableBalance(account), reviewPin, destination)) return;
+        if (method === "carte" && cardId === "new" && rememberCard) setCards(saveCard(scope, toSavedCard(cardNumber, cardHolder, cardExpiry)));
+        const op = recordTrialOp(scope, { kind: "withdraw", amount: value, fee: transactionFee(value), currency: account.currency, accountName: account.name, channel: method, destination });
+        setHistory((h) => [op, ...h]);
+        setReviewOpen(false); setReviewPin(""); setReceipt(op);
       }} />
-      <Modal open={open && unavailable} onOpenChange={setUnavailable} title="Retrait indisponible">
-        <p role="status" className="mb-4 text-sm text-foreground">Prestataire non connecté : aucun retrait envoyé et aucun solde débité.</p>
+      <Modal open={open && !!receipt} onOpenChange={(o) => { if (!o) setReceipt(null); }} title="Retrait effectué (essai)">
+        {receipt && (
+          <div role="status" className="mb-4 space-y-2 text-sm text-foreground">
+            <p className="font-bold">{receipt.summary}.</p>
+            <p>Montant : {formatMoney(receipt.amount, receipt.currency as Account["currency"])} · Frais : {formatMoney(receipt.fee, receipt.currency as Account["currency"])}</p>
+            <p>Depuis : {receipt.accountName} · {new Date(receipt.createdAt).toLocaleString("fr-FR")}</p>
+            <p className="text-[0.7rem] text-muted-foreground">Phase d'essai : opération visuelle, aucun argent réel n'a bougé et le solde n'est pas débité.</p>
+          </div>
+        )}
         <PrimaryButton onClick={() => onOpenChange(false)}>Terminer</PrimaryButton>
       </Modal>
     </Modal>
