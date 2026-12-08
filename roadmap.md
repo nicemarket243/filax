@@ -1,5 +1,8 @@
 # FILAX roadmap
 
+## 8 déc. — Enregistrement du profil invité
+- [x] Persister nom, prénom, téléphone et e-mail dans l’espace invité, conserver ID/pays/photo et vérifier le rechargement sans toucher aux comptes : test automatisé et parcours navigateur isolé réussis
+
 ## 18 nov. — Balayage complet du nouvel espace
 - [ ] Empêcher les anciens soldes, cotisations, identités et photos sur Accueil, Analyse, Groupes, Profil et dans les fenêtres
 - [ ] Harmoniser l’ID, le pays et les comptes à zéro entre invitation, inscription complète, Google et création en base

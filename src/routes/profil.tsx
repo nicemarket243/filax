@@ -38,7 +38,7 @@ import { BankOpeningPanel } from "@/components/filax/bank-opening";
 import { ShareAppButton } from "@/components/filax/share-app";
 import { AddPhotoMenu } from "@/components/add-photo-menu";
 import { DISCOVERY_KEY, type Discovery } from "@/components/filax/public-welcome";
-import { discoveryProfile } from "@/lib/discovery-data";
+import { discoveryProfile, updateDiscoveryProfile } from "@/lib/discovery-data";
 import { avatarFileError, fileToAvatarDataUrl } from "@/lib/profile-avatar";
 import { COUNTRY_CODES, countryFlag, type CountryCode } from "@/lib/countries";
 
@@ -311,7 +311,16 @@ function ProfilPage() {
                     return;
                   }
                 } else {
-                  filax.updateProfile(updates);
+                  const base: Discovery = discovery ?? {
+                    name: `${profile.lastName} ${profile.firstName}`.trim(),
+                    phone: profile.phone,
+                    country: profile.country,
+                    filaxId: profile.filaxId,
+                    photo: profile.photo,
+                  };
+                  const next = updateDiscoveryProfile(base, updates);
+                  localStorage.setItem(DISCOVERY_KEY, JSON.stringify(next));
+                  setDiscovery(next);
                 }
                 toast.success("Informations mises à jour");
               }}

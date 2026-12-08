@@ -7,6 +7,25 @@ export const DISCOVERY_ACCOUNTS: Account[] = [
   { id: "discovery-cdf", name: "Compte Principal CDF", currency: "CDF", icon: "💼", color: "brand-green", balance: 0, availableBalance: 0, reservedBalance: 0, pendingIncoming: 0, pendingOutgoing: 0, kind: "main" },
 ];
 
+export function updateDiscoveryProfile(
+  discovery: Discovery,
+  updates: { firstName: string; lastName: string; phone: string; email: string },
+): Discovery {
+  const firstName = updates.firstName.trim();
+  const lastName = updates.lastName.trim();
+  const email = updates.email.trim();
+  const next: Discovery = {
+    ...discovery,
+    name: `${lastName} ${firstName}`,
+    nom: lastName,
+    prenom: firstName,
+    phone: updates.phone.trim(),
+  };
+  if (email) next.email = email;
+  else delete next.email;
+  return next;
+}
+
 export function discoveryProfile(discovery: Discovery | null): Profile {
   if (!discovery) return { firstName: "", lastName: "", phone: "", country: "CD", filaxId: "", photo: null, verified: false };
   const [first, ...rest] = discovery.name.trim().split(/\s+/);
