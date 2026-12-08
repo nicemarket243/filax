@@ -50,7 +50,7 @@ function AccountSelect({
       >
         {list.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.name} — {formatMoney(a.balance, a.currency)}
+            {a.name} — {formatMoney(hideLocked ? spendableBalance(a) : a.balance, a.currency)}
           </option>
         ))}
       </select>

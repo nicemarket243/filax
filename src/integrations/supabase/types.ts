@@ -111,6 +111,7 @@ export type Database = {
         Row: {
           available_balance: number
           balance: number
+          bank_account_number: string | null
           created_at: string
           currency: string
           has_dedicated_pin: boolean
@@ -131,6 +132,7 @@ export type Database = {
         Insert: {
           available_balance?: number
           balance?: number
+          bank_account_number?: string | null
           created_at?: string
           currency?: string
           has_dedicated_pin?: boolean
@@ -150,6 +152,7 @@ export type Database = {
         Update: {
           available_balance?: number
           balance?: number
+          bank_account_number?: string | null
           created_at?: string
           currency?: string
           has_dedicated_pin?: boolean

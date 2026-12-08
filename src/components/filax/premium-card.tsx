@@ -7,7 +7,8 @@ import { FilaxLogo } from "@/components/filax-logo";
 import { Glyph } from "@/components/filax/glyph";
 import { Button } from "@/components/ui/button";
 import { themeImageFor } from "@/components/filax/account-theme";
-import { accountCardColors } from "@/lib/account-card-colors";
+import { accountCardColors, isMainAccount } from "@/lib/account-card-colors";
+import { formatBankAccountNumber } from "@/lib/bank-account-number";
 import { accountDisplayBalance, formatMoney, isLocked, type Account } from "@/lib/filax-store";
 import { useI18n } from "@/lib/i18n";
 
@@ -131,6 +132,15 @@ function CardFace({ account, accent, mounted, onShowAll, onCreate, onChangeVisua
         <p className="mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-white/70">
           {locked ? t("Solde inactif") : t("Solde actif")}
         </p>
+        {isMainAccount(account) && (
+          <p
+            className="mt-2 whitespace-nowrap text-[1.45rem] font-semibold leading-none tracking-[0.12em] text-white/70 tabular-nums"
+            aria-label={account.bankAccountNumber ? `Numéro de compte ${account.bankAccountNumber}` : "Numéro de compte en attente de la banque"}
+            title={account.bankAccountNumber ? undefined : "Numéro attribué par la banque après vérification"}
+          >
+            {formatBankAccountNumber(account.bankAccountNumber)}
+          </p>
+        )}
       </div>
 
       <div className="relative flex items-center justify-between">

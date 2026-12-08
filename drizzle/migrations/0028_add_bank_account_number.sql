@@ -1,0 +1,3 @@
+ALTER TABLE public.accounts ADD COLUMN IF NOT EXISTS bank_account_number text;
+ALTER TABLE public.accounts ADD CONSTRAINT accounts_bank_account_number_format CHECK (bank_account_number IS NULL OR bank_account_number ~ '^[0-9]{12}$');
+COMMENT ON COLUMN public.accounts.bank_account_number IS 'Numéro de compte à 12 chiffres attribué par la banque partenaire après vérification ; uniquement pour les comptes principaux.';

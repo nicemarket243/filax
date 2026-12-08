@@ -237,6 +237,7 @@ export function useDbAccounts(userId: string | null) {
         kind: a.kind,
         lockedUntil: a.locked_until ? new Date(a.locked_until).getTime() : null,
         status: a.status,
+        bankAccountNumber: a.bank_account_number ?? null,
       })) as Account[],
     );
   }, [userId, setAccounts]);

@@ -23,6 +23,8 @@ export interface Account {
   /** Épargne bloquée : objectif + échéance. Retrait impossible avant la date. */
   lockedUntil?: number | null;
   target?: number | null;
+  /** Numéro à 12 chiffres attribué par la banque ; null tant qu'il n'est pas fourni. */
+  bankAccountNumber?: string | null;
 }
 
 export type TxType = "depot" | "retrait" | "envoi" | "reception" | "cotisation";
