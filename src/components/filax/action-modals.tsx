@@ -162,7 +162,7 @@ export function TransferModal({
     setReviewOpen(false); setReviewPin("");
     setPinOpen(false);
     onOpenChange(false);
-    toast.success("Transfert enregistré · Essai", { description: `Vers ${label}. Aucun solde modifié et aucun argent reçu réellement.` });
+    toast.success("Transfert enregistré", { description: `Vers ${label}. Aucun solde modifié et aucun argent reçu réellement.` });
   };
   const source = accounts.find((a) => a.id === accountId);
   const ready = mode === "filax" && !!source && Number.isFinite(value) && value > 0 && value + transactionFee(value) <= spendableBalance(source) && !!recipient;
@@ -266,7 +266,7 @@ export function TransferModal({
           Envoyer maintenant
         </PrimaryButton>
       </div>
-      <Modal open={open && pinOpen} onOpenChange={setPinOpen} title="Code FILAX · Essai">
+      <Modal open={open && pinOpen} onOpenChange={setPinOpen} title="Code FILAX">
         <Field label="Code à 4 chiffres"><TextInput type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={reviewPin} onChange={(event) => setReviewPin(event.target.value.replace(/\D/g, "").slice(0, 4))} /></Field>
         <p className="my-3 text-xs text-muted-foreground">Simulation : aucun argent réel et aucune vérification du code bancaire.</p>
         <PrimaryButton disabled={reviewPin.length !== 4} onClick={() => void prepareReview(reviewPin)}>Continuer</PrimaryButton>
