@@ -34,6 +34,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bank_code: string
           client_key?: string | null
@@ -87,6 +88,7 @@ export type Database = {
           account_id: string
           pin_hash: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           pin_hash: string
@@ -125,6 +127,7 @@ export type Database = {
           user_id: string
           visual_key: string | null
         }
+        ComputedFields: never
         Insert: {
           available_balance?: number
           balance?: number
@@ -178,15 +181,16 @@ export type Database = {
           action: string
           actor: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           target: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target?: string | null
         }
@@ -194,7 +198,7 @@ export type Database = {
           action?: string
           actor?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target?: string | null
         }
@@ -211,6 +215,7 @@ export type Database = {
           transaction_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -256,6 +261,7 @@ export type Database = {
           user_id: string
           vendor: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           category?: string
@@ -299,6 +305,7 @@ export type Database = {
           partner: string | null
           percent: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -338,6 +345,7 @@ export type Database = {
           target: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           created_at?: string
@@ -381,6 +389,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           contributor_name?: string | null
@@ -413,6 +422,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           joined_at?: string
@@ -445,6 +455,7 @@ export type Database = {
           requested_by: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -497,6 +508,7 @@ export type Database = {
           target: number | null
           visual_key: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           collected?: number
@@ -534,6 +546,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -568,6 +581,7 @@ export type Database = {
           ledger_account: string
           line_no: number
         }
+        ComputedFields: never
         Insert: {
           account_id?: string | null
           created_at?: string
@@ -613,18 +627,19 @@ export type Database = {
           hash: string
           id: string
           operation: string
-          payload: Json
+          payload: NonNullable<Json>
           previous_hash: string | null
           sequence: number
           transaction_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hash: string
           id?: string
           operation: string
-          payload: Json
+          payload: NonNullable<Json>
           previous_hash?: string | null
           sequence?: never
           transaction_id?: string | null
@@ -635,7 +650,7 @@ export type Database = {
           hash?: string
           id?: string
           operation?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           previous_hash?: string | null
           sequence?: never
           transaction_id?: string | null
@@ -660,6 +675,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -690,6 +706,7 @@ export type Database = {
           transaction_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -731,6 +748,7 @@ export type Database = {
           sort_order: number
           status: string
         }
+        ComputedFields: never
         Insert: {
           api_opening?: boolean
           code: string
@@ -755,6 +773,7 @@ export type Database = {
           locked_until: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           failures?: number
           locked_until?: string | null
@@ -775,6 +794,7 @@ export type Database = {
           id: string
           transaction_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -826,6 +846,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           birth_city?: string | null
@@ -897,6 +918,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount: number
@@ -945,6 +967,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -963,6 +986,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           pin_hash?: string | null
           updated_at?: string
@@ -1025,7 +1049,7 @@ export type Database = {
         Returns: undefined
       }
       admin_list_accounts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           balance: number
           created_at: string
@@ -1040,7 +1064,7 @@ export type Database = {
         }[]
       }
       admin_list_clients: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           accounts: Json
           created_at: string
@@ -1057,7 +1081,7 @@ export type Database = {
         }[]
       }
       admin_list_disputes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           filax_id: string
@@ -1072,7 +1096,7 @@ export type Database = {
         }[]
       }
       admin_list_groups: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           category: string
           collected: number
@@ -1091,7 +1115,7 @@ export type Database = {
         }[]
       }
       admin_list_kyc: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           filax_id: string
@@ -1106,7 +1130,7 @@ export type Database = {
         }[]
       }
       admin_list_notifications: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           body: string
           created_at: string
@@ -1136,7 +1160,7 @@ export type Database = {
         }[]
       }
       admin_list_withdrawals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           collected: number
@@ -1150,7 +1174,7 @@ export type Database = {
         }[]
       }
       admin_reconciliation: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           currency: string
           fees: number
@@ -1248,7 +1272,7 @@ export type Database = {
           user_id: string
         }[]
       }
-      has_pin: { Args: never; Returns: boolean }
+      has_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1267,7 +1291,7 @@ export type Database = {
       kyc_ok: { Args: { _user: string }; Returns: boolean }
       leave_group: { Args: { _group: string }; Returns: undefined }
       ledger_integrity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           broken_hash_count: number
           journal_count: number
@@ -1288,7 +1312,7 @@ export type Database = {
         Args: { _deadline: string; _id: string; _name: string; _target: number }
         Returns: undefined
       }
-      pin_failure: { Args: never; Returns: undefined }
+      pin_failure: { Args: Record<PropertyKey, never>; Returns: undefined }
       post_journal: {
         Args: {
           _lines: Json
@@ -1317,7 +1341,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      release_expired_account_locks: { Args: never; Returns: number }
+      release_expired_account_locks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       request_deposit: {
         Args: {
           _account: string
@@ -1336,7 +1363,7 @@ export type Database = {
         }
         Returns: string
       }
-      require_kyc: { Args: never; Returns: undefined }
+      require_kyc: { Args: Record<PropertyKey, never>; Returns: undefined }
       set_account_visual: {
         Args: { _account: string; _visual: string }
         Returns: undefined
